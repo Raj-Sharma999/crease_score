@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict')
+const document={querySelector:()=>({close(){}})},localStorage={},window={addEventListener(){}}
+eval(require('fs').readFileSync(__dirname+'/dist/app.js','utf8')+`
+assert.equal(state.x.b,76)
+game=demo();game.events=[];render()
+add({type:'bowler',bowler:0})
+add({type:'Wd',n:0,penalty:0})
+assert.equal(state.x.r,0);assert.equal(state.x.b,0);assert.equal(state.x.bowl[0].r,0)
+add({type:'Wd',n:0,penalty:1});assert.equal(state.x.r,1);assert.equal(state.x.b,0)
+add({type:'Bowled',next:8});assert.equal(state.x.bat[state.x.a].name,game.players[0][8])
+add({type:'Run out',non:true,next:6});assert.equal(state.x.bat[state.x.z].name,game.players[0][6])
+assert.equal(state.x.bat[state.x.a].name,game.players[0][8])
+game.events.pop();render();assert.equal(state.x.bat[state.x.z].name,game.players[0][1])
+assert.equal(new Set(state.x.bat.map(b=>b.name)).size,11)
+for(page=0;page<7;page++){render();assert.ok(main.innerHTML);for(let m of main.innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(m[1])}
+page=0;game=demo();game.events=[];game.limit=1;render()
+add({type:'bowler',bowler:1});add({type:'Wd'});add({type:'Nb',n:4});assert.equal(state.x.b,0);assert.equal(state.x.r,6)
+add({type:'B',n:1});assert.equal(state.x.a,1);add({type:'Caught'})
+for(let i=0;i<4;i++)add({type:'',n:0})
+assert.ok(state.x.done);assert.equal(state.x.r,7);assert.equal(state.x.w,1)
+add({type:'start'});add({type:'bowler',bowler:0});add({type:'',n:6});add({type:'',n:2})
+assert.match(state.result,/10 wickets/);game.events.pop();render();assert.equal(state.result,'')
+add({type:'',n:1});add({type:'end'});assert.equal(state.result,'Match tied')
+const cup={id:'cup',teams:[...game.teams,'Team C']}
+game.fixture='cup-0';matches=[game];leagues=[cup]
+assert.equal(fixtures(cup).length,3);assert.equal(standings(cup)[0][5],1)
+assert.match(tournaments(),/Match tied/)
+game.events[1].note='<hey>';state=calculate(game);assert.match(commentary(),/\&lt;hey\&gt;/)
+assert.match(analysisView(),/Runs per over/)
+assert.match(profiles(),/High score/)
+`)
+console.log('Passed')
